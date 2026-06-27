@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🎮 Game Deals Dashboard</title>
+    <!-- Link our CSS file. url_for finds files in the 'static' folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>🎮 Game Deals Dashboard</h1>
+
+    <!-- ============================================= -->
+    <!-- FILTER FORM                                   -->
+    <!-- method="get" puts the values in the URL,       -->
+    <!-- which our Flask app reads with request.args   -->
+    <!-- ============================================= -->
+    <form method="get" class="filters">
+
+        <!-- Genre dropdown -->
+        <label for="genre">Genre:</label>
+        <select name="genre" id="genre">
+            <option value="All">All</option>
+            <!-- Loop through all genres sent from Flask -->
+            {% for g in all_genres %}
+                <option value="{{ g }}">{{ g }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Max price input -->
+        <label for="max_price">Max Price ($):</label>
+        <input type="number" name="max_price" id="max_price" step="0.01" placeholder="e.g. 15">
+
+        <!-- Submit button -->
+        <button type="submit">Apply Filters</button>
+    </form>
+
+    <!-- ============================================= -->
+    <!-- GAMES TABLE                                   -->
+    <!-- ============================================= -->
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Normal Price</th>
+                <th>Sale Price</th>
+                <th>Discount</th>
+                <th>Link</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Loop through each game sent from Flask -->
+            {% for game in games %}
+                <!-- BONUS: Highlight great deals (discount over 50%) -->
+                {% if game.discount >= 50 %}
+                    <tr class="best-deal">
+                {% else %}
+                    <tr>
+                {% endif %}
+                    <td>{{ game.title }}</td>
+                    <td>${{ "%.2f"|format(game.normalPrice) }}</td>
+                    <td>${{ "%.2f"|format(game.salePrice) }}</td>
+                    <td>
+                        {{ game.discount }}%
+                        <!-- Add a fire badge for big discounts -->
+                        {% if game.discount >= 50 %} 🔥{% endif %}
+                    </td>
+                    <td><a href="{{ game.link }}" target="_blank">View Deal</a></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- If no games match the filters -->
+    {% if games|length == 0 %}
+        <p class="no-results">No deals found. Try different filters!</p>
+    {% endif %}
+
+</body>
+</html>
